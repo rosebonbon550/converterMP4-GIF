@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Convertisseur MP4 en GIF Premium</title>
+    <meta name="description" content="Convertissez vos vidéos MP4 en images animées GIF gratuitement et instantanément. Créez des GIFs HD facilement, de manière sécurisée et sans inscription.">
+    <meta name="keywords" content="convertisseur mp4 gif, mp4 en gif, video en gif, gif anime gratuit, gratuit, outil en ligne">
+    <script src="https://cloudflare.com"></script>
+    <style>
+        :root {
+            --primary: #8b5cf6;
+            --primary-hover: #7c3aed;
+            --bg: #f5f3ff;
+            --card: #ffffff;
+            --text: #1f2937;
+            --premium: #ffdd00;
+            --premium-text: #000000;
+        }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .container {
+            max-width: 600px;
+            width: 100%;
+            background: var(--card);
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
+            text-align: center;
+        }
+        h1 { margin-top: 0; font-size: 1.75rem; color: #5b21b6; }
+        .options-panel {
+            background: #f3f4f6;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1.5rem;
+            text-align: left;
+        }
+        .options-title { font-weight: 600; margin-bottom: 0.5rem; font-size: 0.9rem; }
+        .radio-group { display: flex; gap: 1rem; }
+        .radio-label { display: flex; align-items: center; gap: 0.25rem; cursor: pointer; }
+        .badge-pro { background: #6366f1; color: white; font-size: 0.7rem; padding: 0.1rem 0.4rem; border-radius: 4px; font-weight: bold; }
+        .drop-zone {
+            border: 2px dashed #c084fc;
+            padding: 2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-bottom: 1.5rem;
+            transition: border-color 0.2s;
+            display: block;
+            background: #f9fafb;
+        }
+        .drop-zone:hover { border-color: var(--primary); }
+        input[type="file"] { display: none; }
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: 600;
+            width: 100%;
+            display: none;
+            margin-bottom: 1.5rem;
+        }
+        button:hover { background-color: var(--primary-hover); }
+        button:disabled { background-color: #9ca3af; cursor: not-allowed; }
+        #preview-video { max-width: 100%; max-height: 200px; margin-bottom: 1.5rem; display: none; border-radius: 6px; }
+        #result-gif { max-width: 100%; max-height: 200px; margin-bottom: 1.5rem; display: none; border-radius: 6px; border: 2px solid #8b5cf6; }
+        .status-msg { font-size: 0.9rem; color: #4b5563; margin-bottom: 1rem; display: none; font-weight: bold; }
+        .modal {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.5); align-items: center; justify-content: center; z-index: 100;
+        }
+        .modal-content {
+            background: white; padding: 2rem; border-radius: 12px; max-width: 400px; width: 90%; text-align: center;
+        }
+        .btn-buy { background: var(--premium); color: var(--premium-text); padding: 0.75rem; border-radius: 6px; text-decoration: none; display: block; font-weight: bold; margin: 1rem 0; box-shadow: 0 4px 6px -1px rgba(0,0,0,0.1); }
+        .btn-close { color: #64748b; background: none; border: none; display: inline; cursor: pointer; text-decoration: underline; font-size: 0.9rem; }
+        .pro-auth { margin-top: 1rem; display: flex; gap: 0.5rem; }
+        .pro-auth input { flex: 1; padding: 0.5rem; border: 1px solid #cbd5e1; border-radius: 4px; }
+        .pro-auth button { display: block; width: auto; margin: 0; padding: 0.5rem 1rem; font-size: 0.9rem; background: #374151; color: white; border: none; border-radius: 4px; cursor: pointer; }
+        
+        .ads-container { margin-top: 2rem; border-top: 1px solid #e5e7eb; padding-top: 1.5rem; }
+        .ads-label { font-size: 0.75rem; color: #9ca3af; margin-bottom: 0.75rem; text-transform: uppercase; }
+        /* Style de la boîte étanche qui charge la publicité */
+        iframe { border: none; overflow: hidden; width: 728px; height: 90px; max-width: 100%; margin: 0 auto; display: block; }
+    </style>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            const fileInput = document.getElementById('fileInput');
+            const dropText = document.getElementById('dropText');
+            const previewVideo = document.getElementById('preview-video');
+            const resultGif = document.getElementById('result-gif');
+            const convertBtn = document.getElementById('convertBtn');
+            const proModal = document.getElementById('proModal');
+            const codeProInput = document.getElementById('codeProInput');
+            const validerCodeBtn = document.getElementById('validerCodeBtn');
+            const adsBox = document.getElementById('adsBox');
+            const statusMsg = document.getElementById('statusMsg');
+            
+            let videoFile = null;
+            let isProUser = false;
+
+            validerCodeBtn.addEventListener('click', () => {
+                if (codeProInput.value.trim() === "PREMIUM2026") {
+                    isProUser = true;
+                    if(adsBox) adsBox.style.display = 'none'; 
+                    alert("Félicitations ! Version Premium activée avec succès. 🎉");
+                } else {
+                    alert("Code invalide.");
+                }
+            });
+
+            window.checkPro = function(e) {
+                if (!isProUser) {
+                    e.preventDefault();
+                    document.getElementById('optPro2').checked = false;
+                    proModal.style.display = 'flex';
+                }
+            };
+
+            window.closeModal = function() { proModal.style.display = 'none'; };
+
+            fileInput.addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+
+                videoFile = file;
+                previewVideo.src = URL.createObjectURL(file);
+                previewVideo.style.display = 'block';
+                resultGif.style.display = 'none';
+                convertBtn.style.display = 'block';
+                dropText.textContent = `Vidéo chargée : ${file.name}`;
+            });
+
+            convertBtn.addEventListener('click', () => {
+                if (!videoFile) return;
+
+                const mode = document.querySelector('input[name="gifMode"]:checked').value;
+                let gifLength = 3; 
+                let gifWidth = 320;
+                let gifHeight = 240;
+
+                if (mode === 'pro' && isProUser) {
+                    gifLength = 10;
+                    gifWidth = 640;
+                    gifHeight = 480;
+                }
+
+                convertBtn.disabled = true;
+                statusMsg.style.display = 'block';
+                resultGif.style.display = 'none';
+
+                gifshot.createGIF({
+                    video: URL.createObjectURL(videoFile),
+                    numFrames: gifLength * 10,
+                    gifWidth: gifWidth,
+                    gifHeight: gifHeight,
+                    sampleInterval: 10,
+                    frameDuration: 1
+                }, function (obj) {
+                    convertBtn.disabled = false;
+                    statusMsg.style.display = 'none';
+
+                    if (!obj.error) {
+                        const animatedImage = obj.image;
+                        resultGif.src = animatedImage;
+                        resultGif.style.display = 'inline-block';
+                        
+                        const downloadLink = document.createElement('a');
+                        downloadLink.href = animatedImage;
+                        downloadLink.download = 'animation.gif';
+                        document.body.appendChild(downloadLink);
+                        downloadLink.click();
+                        document.body.removeChild(downloadLink);
+                    } else {
+                        alert("Une erreur est survenue lors de la création du GIF.");
+                    }
+                });
+            });
+        });
+    </script>
+</head>
+<body>
+
+<div class="container">
+    <h1>Convertisseur MP4 en GIF</h1>
+    <p>Sélectionnez une vidéo MP4 pour générer une image animée GIF.</p>
+    
+    <div class="options-panel">
+        <div class="options-title">Durée et Qualité du GIF :</div>
+        <div class="radio-group">
+            <label class="radio-label">
+                <input type="radio" name="gifMode" value="free" checked> Standard (3 sec - Basse Rés.)
+            </label>
+            <label class="radio-label" onclick="checkPro(event)">
+                <input type="radio" name="gifMode" value="pro" id="optPro2"> Long HD (10 sec - Haute Rés.) <span class="badge-pro">PRO</span>
+            </label>
+        </div>
+    </div>
+
+    <label class="drop-zone" id="dropZone">
+        <span id="dropText">Choisir un fichier vidéo MP4</span>
+        <input type="file" id="fileInput" accept=".mp4">
+    </label>
+
+    <video id="preview-video" controls muted></video>
+    <div id="statusMsg" class="status-msg">Conversion en cours, veuillez patienter...</div>
+    <img id="result-gif" alt="Votre GIF généré">
